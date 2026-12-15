@@ -1,0 +1,29 @@
+name: Build Windows EXE
+
+on:
+  push:
+    branches: [master, main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install pyinstaller pywin32
+
+      - name: Build exe
+        run: |
+          pyinstaller --onefile --noconsole --name PyCode --icon pycode.ico --add-data "ui;ui" --add-data "pycode.png;." --hidden-import win32crypt main.py
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PyCode-Windows
+          path: dist/PyCode.exe
